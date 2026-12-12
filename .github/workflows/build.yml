@@ -38,11 +38,16 @@ jobs:
       - name: Build Cherry Native Mali APK
         run: |
           cd android
-          chmod +x gradlew
-          if [ -d ondevice/work/stage ]; then
-            ./gradlew assembleDebug -PnxFlavor=mali -PnxPackStage="$(pwd)/ondevice/work/stage"
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            CMD="./gradlew"
           else
-            ./gradlew assembleDebug -PnxFlavor=mali -PnxPackEngine=fake
+            CMD="gradle"
+          fi
+          if [ -d ondevice/work/stage ]; then
+            $CMD assembleDebug -PnxFlavor=mali -PnxPackStage="$(pwd)/ondevice/work/stage"
+          else
+            $CMD assembleDebug -PnxFlavor=mali -PnxPackEngine=fake
           fi
 
       - name: Upload Mali APK

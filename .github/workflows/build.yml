@@ -30,22 +30,26 @@ jobs:
 
       - name: Build on-device packer stage (if present)
         run: |
-          if [ -f android/ondevice/build.sh ]; then
-            chmod +x android/ondevice/build.sh
-            bash android/ondevice/build.sh || true
+          STAGE_SCRIPT=$(find android -maxdepth 3 -name "build.sh" | head -n 1)
+          if [ -n "$STAGE_SCRIPT" ]; then
+            chmod +x "$STAGE_SCRIPT"
+            bash "$STAGE_SCRIPT" || true
           fi
 
       - name: Build Cherry Native Mali APK
         run: |
-          cd android
+          GRADLE_DIR=$(dirname "$(find android -maxdepth 3 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) | head -n 1)")
+          echo "Gradle root found at: $GRADLE_DIR"
+          cd "$GRADLE_DIR"
           if [ -f gradlew ]; then
             chmod +x gradlew
             CMD="./gradlew"
           else
             CMD="gradle"
           fi
-          if [ -d ondevice/work/stage ]; then
-            $CMD assembleDebug -PnxFlavor=mali -PnxPackStage="$(pwd)/ondevice/work/stage"
+          STAGE_DIR=$(find "$GITHUB_WORKSPACE/android" -maxdepth 4 -type d -name "stage" | head -n 1)
+          if [ -n "$STAGE_DIR" ]; then
+            $CMD assembleDebug -PnxFlavor=mali -PnxPackStage="$STAGE_DIR"
           else
             $CMD assembleDebug -PnxFlavor=mali -PnxPackEngine=fake
           fi
@@ -54,4 +58,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: CherryNative-Mali-4GB
-          path: android/app/build/outputs/apk/**/*.apk
+          path: android/**/build/outputs/apk/**/*.apk

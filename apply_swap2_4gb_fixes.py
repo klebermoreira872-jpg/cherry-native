@@ -1,8 +1,6 @@
 import os, re, sys
 from pathlib import Path
 
-U2 = chr(95) + chr(95)
-U3 = U2 + chr(95)
 HASH = chr(35)
 STAR = chr(42)
 Q = chr(34)
@@ -36,40 +34,6 @@ code = [
 "\t\tout = re.sub(r'\\b(4096|6144|8192)\\b', '3276', src)",
 "\t\tout = re.sub(r'\\b(4|6|8)\\s' + STAR + r'GiB\\b', '3.2 GiB', out, flags=re.IGNORECASE)",
 "\t\twrite_if_changed(f, out, src)",
-"def patch_loader_pac_v6(root):",
-"\tloader = root / 'dm/host/loader.c'",
-"\tsrc = read_text(loader)",
-"\tif src is None or 'SWAP2_PAC_PATCH_V6' in src:",
-"\t\treturn",
-"\tclear_fn = U2 + 'builtin' + U3 + 'clear_cache'",
-"\tpac_c = (",
-"\t\t'/' + STAR + ' SWAP2_PAC_PATCH_V6 ' + STAR + '/\\n'",
-"\t\t+ HASH + 'include <stdint.h>\\n'",
-"\t\t+ HASH + 'include <stddef.h>\\n'",
-"\t\t+ 'static void pac_patch_text(void ' + STAR + 'addr, size_t len) {\\n'",
-"\t\t+ '  if (!addr || len < 4) return;\\n'",
-"\t\t+ '  uint32_t ' + STAR + 'insns = (uint32_t ' + STAR + ')addr;\\n'",
-"\t\t+ '  size_t n = len / 4;\\n'",
-"\t\t+ '  for (size_t i = 0; i < n; i++) {\\n'",
-"\t\t+ '    uint32_t w = insns[i];\\n'",
-"\t\t+ '    if ((w & 0xFFFFFC00u) == 0xDAC10000u || (w & 0xFFFFFC00u) == 0xDAC10400u ||\\n'",
-"\t\t+ '        (w & 0xFFFFFC00u) == 0xDAC10800u || (w & 0xFFFFFC00u) == 0xDAC10C00u ||\\n'",
-"\t\t+ '        (w & 0xFFFFFC00u) == 0x9AC03000u || (w & 0xFFFFFC00u) == 0xDAC11000u ||\\n'",
-"\t\t+ '        (w & 0xFFFFFC00u) == 0xDAC11400u || (w & 0xFFFFFC00u) == 0xDAC11800u ||\\n'",
-"\t\t+ '        (w & 0xFFFFFC00u) == 0xDAC11C00u) { insns[i] = 0xD503201Fu; }\\n'",
-"\t\t+ '    else if (w == 0xD503233Fu || w == 0xD503235Fu || w == 0xD503237Fu ||\\n'",
-"\t\t+ '             w == 0xD503239Fu || w == 0xD50323DFu || w == 0xD50323FFu) { insns[i] = 0xD503201Fu; }\\n'",
-"\t\t+ '    else if ((w & 0xFFFFFBFFu) == 0xD65F0BFFu) { insns[i] = 0xD65F03C0u; }\\n'",
-"\t\t+ '  }\\n'",
-"\t\t+ '  ' + clear_fn + '((char ' + STAR + ')addr, (char ' + STAR + ')addr + len);\\n}\\n'",
-"\t)",
-"\tout = pac_c + src",
-"\tm = re.search(r'mprotect\\s' + STAR + r'\\(\\s' + STAR + r'([^,]+),\\s' + STAR + r'([^,]+),\\s' + STAR + r'[^)]' + STAR + r'PROT_EXEC', out)",
-"\tif m:",
-"\t\tline_start = out.rfind('\\n', 0, m.start()) + 1",
-"\t\tcall = '  pac_patch_text(' + m.group(1).strip() + ', ' + m.group(2).strip() + ');\\n'",
-"\t\tout = out[:line_start] + call + out[line_start:]",
-"\twrite_if_changed(loader, out, src)",
 "def patch_compute_shaders_no_compile(root):",
 "\tvk_dir = root / 'dm/gfx/vk_android'",
 "\tif not vk_dir.exists():",
@@ -142,7 +106,6 @@ code = [
 "\troot = Path(os.environ.get('GITHUB_WORKSPACE', '.')).resolve()",
 "\tlog('Workspace: ' + str(root))",
 "\tpatch_readiness_and_tsv(root)",
-"\tpatch_loader_pac_v6(root)",
 "\tpatch_compute_shaders_no_compile(root)",
 "\tpatch_env_and_nxlaunch(root)",
 "\tpatch_dav1d_limits(root)",

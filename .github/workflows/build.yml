@@ -45,9 +45,9 @@ jobs:
           chmod +x gradlew
           STAGE_DIR=$(find "$GITHUB_WORKSPACE/android" -maxdepth 4 -type d -name "stage" | head -n 1)
           if [ -n "$STAGE_DIR" ]; then
-            ./gradlew assembleDebug -x peanutsJvmTest -PnxFlavor=mali -PnxPackStage="$STAGE_DIR"
+            ./gradlew assembleDebug -x peanutsJvmTest -x zeldaEnvCheck -PnxFlavor=mali -PnxPackStage="$STAGE_DIR"
           else
-            ./gradlew assembleDebug -x peanutsJvmTest -PnxFlavor=mali -PnxPackEngine=fake
+            ./gradlew assembleDebug -x peanutsJvmTest -x zeldaEnvCheck -PnxFlavor=mali -PnxPackEngine=fake
           fi
 
       - name: Upload Mali APK

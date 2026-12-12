@@ -29,7 +29,7 @@ code = [
 "\t\tout = re.sub(r'(totalMem\\w' + STAR + r'\\s' + STAR + r'(?:<|<=)\\s' + STAR + r')\\d+(?:L)?', r'\\g<1>0L', src)",
 "\t\tout = out.replace('isLowRamDevice()', 'false')",
 "\t\twrite_if_changed(f, out, src)",
-"\tfor f in root.rglob(STAR + '.tsv'):",
+"\tfor f in root.rglob('readiness.tsv'):",
 "\t\tsrc = read_text(f)",
 "\t\tif src is None:",
 "\t\t\tcontinue",

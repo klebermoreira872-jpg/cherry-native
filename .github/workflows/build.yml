@@ -20,8 +20,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Accept Android SDK Licenses
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+      - name: Install Android CMake 3.22.1 & Python tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1"
+          pip install fonttools lz4
 
       - name: Apply Cherry 4GB Mali Fixes
         run: |
@@ -38,24 +41,17 @@ jobs:
 
       - name: Build Cherry Native Mali APK
         run: |
-          GRADLE_DIR=$(dirname "$(find android -maxdepth 3 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) | head -n 1)")
-          echo "Gradle root found at: $GRADLE_DIR"
-          cd "$GRADLE_DIR"
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            CMD="./gradlew"
-          else
-            CMD="gradle"
-          fi
+          cd android/app
+          chmod +x gradlew
           STAGE_DIR=$(find "$GITHUB_WORKSPACE/android" -maxdepth 4 -type d -name "stage" | head -n 1)
           if [ -n "$STAGE_DIR" ]; then
-            $CMD assembleDebug -PnxFlavor=mali -PnxPackStage="$STAGE_DIR"
+            ./gradlew assembleDebug -PnxFlavor=mali -PnxPackStage="$STAGE_DIR"
           else
-            $CMD assembleDebug -PnxFlavor=mali -PnxPackEngine=fake
+            ./gradlew assembleDebug -PnxFlavor=mali -PnxPackEngine=fake
           fi
 
       - name: Upload Mali APK
         uses: actions/upload-artifact@v4
         with:
           name: CherryNative-Mali-4GB
-          path: android/**/build/outputs/apk/**/*.apk
+          path: android/app/build/outputs/apk/**/*.apk

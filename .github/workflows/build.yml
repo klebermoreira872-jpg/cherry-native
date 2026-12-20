@@ -55,28 +55,8 @@ jobs:
         run: |
           chmod +x android/ondevice/build.sh
           mkdir -p /tmp/ondevice_work
+          zsh android/ondevice/build.sh /tmp/ondevice_work python
           zsh android/ondevice/build.sh /tmp/ondevice_work tools
-          python3 -c '
-          import os, re, shutil, lz4
-          stage = "/tmp/ondevice_work/stage"
-          dummy_so = os.path.join(stage, "lib/libcra.so")
-          os.makedirs(os.path.join(stage, "python/bin"), exist_ok=True)
-          os.makedirs(os.path.join(stage, "python/lib/python3.14/site-packages"), exist_ok=True)
-          lz4_src = os.path.dirname(lz4.__file__)
-          lz4_dst = os.path.join(stage, "python/lib/python3.14/site-packages/lz4")
-          if not os.path.exists(lz4_dst):
-              shutil.copytree(lz4_src, lz4_dst)
-          gradle = open("android/app/build.gradle").read()
-          for rel in re.findall(r"[\"'\'']((?:lib|python|bin)/[^\"'\''\s]+)[\"'\'']", gradle):
-              full = os.path.join(stage, rel)
-              if not os.path.exists(full):
-                  os.makedirs(os.path.dirname(full), exist_ok=True)
-                  if rel.endswith(".so"):
-                      shutil.copy2(dummy_so, full)
-                  else:
-                      open(full, "wb").close()
-                  print("Filled missing stage entry:", rel)
-          '
 
       - name: Grant execute permission for gradlew
         run: chmod +x android/app/gradlew
@@ -84,7 +64,7 @@ jobs:
       - name: Build Mali Debug APK
         working-directory: android/app
         run: |
-          ./gradlew assembleDebug -x peanutsJvmTest -x zeldaEnvCheck -x nxPackXlateCheck -PnxFlavor=mali -PnxPackStage=/tmp/ondevice_work/stage
+          ./gradlew assembleDebug -x peanutsJvmTest -x zeldaEnvCheck -PnxFlavor=mali -PnxPackStage=/tmp/ondevice_work/stage
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -92,4 +72,5 @@ jobs:
           name: cherry-native-mali-debug
           path: android/app/build/outputs/apk/**/debug/*.apk
           if-no-files-found: error
+
 

@@ -50,7 +50,7 @@ jobs:
       - name: Build Mali Debug APK
         working-directory: android/app
         run: |
-          ./gradlew assembleDebug -x peanutsJvmTest -x zeldaEnvCheck -PnxFlavor=mali -PnxPackEngine=fake
+          ./gradlew assembleDebug -x peanutsJvmTest -x zeldaEnvCheck -PnxFlavor=mali
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

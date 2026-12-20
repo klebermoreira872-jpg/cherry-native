@@ -55,13 +55,8 @@ jobs:
         run: |
           chmod +x android/ondevice/build.sh
           mkdir -p /tmp/ondevice_work
-          head -n 45 android/ondevice/build.sh
-          if grep -q "s1" android/ondevice/build.sh; then
-            zsh android/ondevice/build.sh /tmp/ondevice_work s1 || zsh android/ondevice/build.sh /tmp/ondevice_work
-          else
-            zsh android/ondevice/build.sh /tmp/ondevice_work
-          fi
-          ls -la /tmp/ondevice_work/stage/lib/ || true
+          zsh android/ondevice/build.sh /tmp/ondevice_work all
+          cp -f /tmp/ondevice_work/stage/lib/libdmsh_xlate.so /tmp/ondevice_work/stage/lib/libdmsh_xlate_s1.so
 
       - name: Grant execute permission for gradlew
         run: chmod +x android/app/gradlew

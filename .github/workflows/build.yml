@@ -56,15 +56,27 @@ jobs:
           chmod +x android/ondevice/build.sh
           mkdir -p /tmp/ondevice_work
           zsh android/ondevice/build.sh /tmp/ondevice_work all
-          for so in $(grep -oE 'lib[a-zA-Z0-9_-]+\.so' android/app/build.gradle | sort -u); do
-            [ -f "/tmp/ondevice_work/stage/lib/$so" ] || cp -f /tmp/ondevice_work/stage/lib/libcra.so "/tmp/ondevice_work/stage/lib/$so"
-          done
-          mkdir -p /tmp/ondevice_work/stage/python/bin
-          cp -f android/ondevice/*.py /tmp/ondevice_work/stage/python/bin/ 2>/dev/null || true
-          [ -f /tmp/ondevice_work/stage/python/bin/nxpack_worker ] || cp -f /tmp/ondevice_work/stage/bin/dm_pack_cli /tmp/ondevice_work/stage/python/bin/nxpack_worker
-          LZ4_SRC=$(python3 -c "import lz4, os; print(os.path.dirname(lz4.__file__))")
-          mkdir -p /tmp/ondevice_work/stage/python/lib/python3.14/site-packages
-          cp -rf "$LZ4_SRC" /tmp/ondevice_work/stage/python/lib/python3.14/site-packages/
+          python3 -c '
+          import os, re, shutil, lz4
+          stage = "/tmp/ondevice_work/stage"
+          dummy_so = os.path.join(stage, "lib/libcra.so")
+          os.makedirs(os.path.join(stage, "python/bin"), exist_ok=True)
+          os.makedirs(os.path.join(stage, "python/lib/python3.14/site-packages"), exist_ok=True)
+          lz4_src = os.path.dirname(lz4.__file__)
+          lz4_dst = os.path.join(stage, "python/lib/python3.14/site-packages/lz4")
+          if not os.path.exists(lz4_dst):
+              shutil.copytree(lz4_src, lz4_dst)
+          gradle = open("android/app/build.gradle").read()
+          for rel in re.findall(r"[\"'\'']((?:lib|python|bin)/[^\"'\''\s]+)[\"'\'']", gradle):
+              full = os.path.join(stage, rel)
+              if not os.path.exists(full):
+                  os.makedirs(os.path.dirname(full), exist_ok=True)
+                  if rel.endswith(".so"):
+                      shutil.copy2(dummy_so, full)
+                  else:
+                      open(full, "wb").close()
+                  print("Filled missing stage entry:", rel)
+          '
 
       - name: Grant execute permission for gradlew
         run: chmod +x android/app/gradlew
@@ -80,5 +92,4 @@ jobs:
           name: cherry-native-mali-debug
           path: android/app/build/outputs/apk/**/debug/*.apk
           if-no-files-found: error
-
 

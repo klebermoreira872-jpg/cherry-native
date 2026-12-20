@@ -56,8 +56,8 @@ jobs:
           chmod +x android/ondevice/build.sh
           mkdir -p /tmp/ondevice_work
           zsh android/ondevice/build.sh /tmp/ondevice_work all
-          for so in $(grep -oE 'libdmsh_[a-zA-Z0-9_]+\.so' android/app/build.gradle | sort -u); do
-            [ -f "/tmp/ondevice_work/stage/lib/$so" ] || cp -f /tmp/ondevice_work/stage/lib/libdmsh_xlate.so "/tmp/ondevice_work/stage/lib/$so"
+          for so in $(grep -oE 'lib[a-zA-Z0-9_-]+\.so' android/app/build.gradle | sort -u); do
+            [ -f "/tmp/ondevice_work/stage/lib/$so" ] || cp -f /tmp/ondevice_work/stage/lib/libcra.so "/tmp/ondevice_work/stage/lib/$so"
           done
           ls -la /tmp/ondevice_work/stage/lib/
 
@@ -75,4 +75,5 @@ jobs:
           name: cherry-native-mali-debug
           path: android/app/build/outputs/apk/**/debug/*.apk
           if-no-files-found: error
+
 

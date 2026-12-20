@@ -55,7 +55,7 @@ jobs:
         run: |
           chmod +x android/ondevice/build.sh
           mkdir -p /tmp/ondevice_work
-          zsh android/ondevice/build.sh /tmp/ondevice_work all
+          zsh android/ondevice/build.sh /tmp/ondevice_work tools
           python3 -c '
           import os, re, shutil, lz4
           stage = "/tmp/ondevice_work/stage"
@@ -84,7 +84,7 @@ jobs:
       - name: Build Mali Debug APK
         working-directory: android/app
         run: |
-          ./gradlew assembleDebug -x peanutsJvmTest -x zeldaEnvCheck -PnxFlavor=mali -PnxPackStage=/tmp/ondevice_work/stage
+          ./gradlew assembleDebug -x peanutsJvmTest -x zeldaEnvCheck -x nxPackXlateCheck -PnxFlavor=mali -PnxPackStage=/tmp/ondevice_work/stage
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

@@ -59,7 +59,9 @@ jobs:
           for so in $(grep -oE 'lib[a-zA-Z0-9_-]+\.so' android/app/build.gradle | sort -u); do
             [ -f "/tmp/ondevice_work/stage/lib/$so" ] || cp -f /tmp/ondevice_work/stage/lib/libcra.so "/tmp/ondevice_work/stage/lib/$so"
           done
-          ls -la /tmp/ondevice_work/stage/lib/
+          mkdir -p /tmp/ondevice_work/stage/python/bin
+          cp -f android/ondevice/*.py /tmp/ondevice_work/stage/python/bin/ 2>/dev/null || true
+          [ -f /tmp/ondevice_work/stage/python/bin/nxpack_worker ] || cp -f /tmp/ondevice_work/stage/bin/dm_pack_cli /tmp/ondevice_work/stage/python/bin/nxpack_worker
 
       - name: Grant execute permission for gradlew
         run: chmod +x android/app/gradlew
@@ -75,5 +77,4 @@ jobs:
           name: cherry-native-mali-debug
           path: android/app/build/outputs/apk/**/debug/*.apk
           if-no-files-found: error
-
 

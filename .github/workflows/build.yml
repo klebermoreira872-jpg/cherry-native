@@ -26,6 +26,16 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -86,7 +96,7 @@ jobs:
       - name: Build Mali Debug APK
         working-directory: android/app
         run: |
-          ./gradlew assembleDebug -x peanutsJvmTest -x zeldaEnvCheck -x nxPackXlateCheck -PnxFlavor=mali -PnxPackStage=/tmp/ondevice_work/stage
+          ./gradlew assembleDebug --max-workers=2 -x peanutsJvmTest -x zeldaEnvCheck -x nxPackXlateCheck -PnxFlavor=mali -PnxPackStage=/tmp/ondevice_work/stage
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -94,4 +104,3 @@ jobs:
           name: cherry-native-mali-debug
           path: android/app/build/outputs/apk/**/debug/*.apk
           if-no-files-found: error
-
